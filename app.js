@@ -1,0 +1,36 @@
+const practice=[
+["Реши уравнение Клеро:\nx = tx′ + (x′)²","Положим p = x′. Тогда x = tp + p².\nДифференцируя: p = p + (t + 2p)p′, откуда (t + 2p)p′ = 0.\n1) p = C: x = Ct + C².\n2) p = −t/2: x = −t²/4 (особое решение)."],
+["Реши уравнение Лагранжа:\nx = 2tx′ + x′","Положим p = x′. Имеем x = (2t + 1)p.\np dt = 2p dt + (2t + 1) dp, откуда p dt + (2t + 1) dp = 0.\nПри 2t + 1 ≠ 0: p = C/√|2t + 1|.\nОтвет: x = C·sgn(2t + 1)√|2t + 1| на каждом таком интервале (C = 0 также допустимо)."],
+["Реши уравнение:\nx‴ = 6t","Трижды интегрируем:\nx″ = 3t² + C₁;\nx′ = t³ + C₁t + C₂;\nx = t⁴/4 + C₁t²/2 + C₂t + C₃."],
+["Реши уравнение:\nx″ = 2x′","Положим y = x′. Тогда y′ = 2y, y = C₁e²ᵗ.\nИнтегрируя, получаем x = C₁e²ᵗ/2 + C₂, или x = Ae²ᵗ + B."],
+["Реши задачу Коши:\nx″ = 2t, x(0) = 1, x′(0) = 2","x′ = t² + C₁, поэтому C₁ = 2.\nx = t³/3 + 2t + C₂, поэтому C₂ = 1.\nОтвет: x = t³/3 + 2t + 1."],
+["Проверь, является ли U(t,x) = xe⁻ᵗ первым интегралом ДУ x′ = x.","Uₜ = −xe⁻ᵗ, Uₓ = e⁻ᵗ.\nUₜ + xUₓ = −xe⁻ᵗ + xe⁻ᵗ = 0.\nU непрерывно дифференцируема и непостоянна, поэтому является первым интегралом."],
+["Найди первый интеграл системы:\nx′ = y, y′ = −x.","Рассмотрим U = x² + y².\nПо аналитическому критерию: dU/dt = 2xx′ + 2yy′ = 2xy − 2yx = 0.\nОтвет: x² + y² = C."],
+["Реши систему:\nx′ = x, y′ = −y.","Уравнения разделяются независимо.\nx = C₁eᵗ, y = C₂e⁻ᵗ.\nВ частности, xy = C₁C₂ — стационарный первый интеграл."],
+["Понизь порядок уравнения:\nx x″ = (x′)².","На участке x ≠ 0 введём x′ = xy. Тогда x″ = x(y² + y′).\nx²(y² + y′) = x²y², откуда y′ = 0.\ny = C₁; x′ = C₁x.\nОтвет: x = C₂e^(C₁t). Нулевое решение также удовлетворяет уравнению."],
+["Реши однородное УЧП:\nuₓ + uᵧ = 0.","Характеристическая система: dx/dt = 1, dy/dt = 1.\nПервый интеграл: y − x = C.\nОтвет: u(x,y) = Φ(y − x), где Φ — произвольная функция класса C¹."],
+["Реши задачу Коши:\nuₓ + 2uᵧ = 0, u(x,0) = x².","Характеристики: dx/dt = 1, dy/dt = 2.\nПервый интеграл: x − y/2 = C.\nu = Φ(x − y/2). Из u(x,0) = x² получаем Φ(s) = s².\nОтвет: u = (x − y/2)²."],
+["Реши квазилинейное УЧП:\nuₓ + uᵧ = u, u(x,0) = eˣ.","Характеристики: dx/dt = 1, dy/dt = 1, du/dt = u.\nИнтегралы: x − y = C₁, ue⁻ʸ = C₂.\nu = eʸΦ(x − y). Из u(x,0) = eˣ: Φ(s) = eˢ.\nОтвет: u = eˣ."]
+].map(([title,solution],i)=>({id:i+1,title,solution}));
+BANK.practice=practice;
+const $=id=>document.getElementById(id);
+const modes={definitions:"Краткий ответ",proofs:"Вопрос на 2 балла",practice:"Практическая задача"};
+let mode="definitions", state=null, revealed=false;
+const key="diffury-trainer-session-v1";
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function save(){try{localStorage.setItem(key,JSON.stringify({mode,state,revealed}))}catch{}}
+function selectMode(m,restore=false){mode=m;document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("active",b.dataset.mode===m));const max=BANK[m].length;$("from").max=max;$("to").max=max;$("rangeHelp").textContent=m==="practice"?"Дополнительные задачи по темам коллоквиума":"Номера соответствуют исходному PDF";if(!restore){$("from").value=1;$("to").value=Math.min(10,max);start()}else{$("from").value=state.from;$("to").value=state.to;render()}}
+function start(){const a=Number($("from").value),b=Number($("to").value),max=BANK[mode].length;if(!Number.isInteger(a)||!Number.isInteger(b)||a<1||b>max||a>b){$("error").textContent="Введите диапазон от 1 до "+max+"; начало не должно быть больше конца.";$("error").hidden=false;return}$("error").hidden=true;state={from:a,to:b,queue:shuffle(Array.from({length:b-a+1},(_,i)=>a+i)),done:[],attempts:0,wrong:0};revealed=false;render();save()}
+function current(){return BANK[mode][state.queue[0]-1]}
+function render(){const total=state.to-state.from+1,done=state.done.length;$("score").textContent=done+" из "+total;$("attempts").textContent="Ответов: "+state.attempts;$("bar").style.width=(done/total*100)+"%";$("progressNote").textContent=state.wrong?"Ошибок: "+state.wrong+". Незачтённые вопросы возвращаются в очередь.":"Ошибки возвращаются в очередь.";const complete=!state.queue.length;$("study").hidden=complete;$("complete").hidden=!complete;$("catalogue").replaceChildren(...BANK[mode].map(q=>{const li=document.createElement("li");li.textContent=q.title;li.className=state.done.includes(q.id)?"done":q.id>=state.from&&q.id<=state.to?"selected":"";return li}));$("catCount").textContent="· "+BANK[mode].length;
+if(complete){$("finishText").textContent="Все "+total+" вопросов зачтены. Попыток: "+state.attempts+"; ошибок: "+state.wrong+".";$("nextRange").hidden=state.to===BANK[mode].length;return}
+const q=current();$("qnumber").textContent="Вопрос № "+q.id;$("tag").textContent=modes[mode];$("question").textContent=q.title;$("answer").hidden=!revealed;$("reveal").hidden=revealed;$("grades").hidden=!revealed;$("zoom").hidden=!q.images;$("answerBody").classList.toggle("practice",!q.images);$("answerBody").replaceChildren();if(revealed){if(q.images){for(const path of q.images){const img=document.createElement("img");img.src=path;img.alt="Фрагмент исходного PDF — "+q.title;$("answerBody").append(img)}$("source").textContent="Источник: конспект, стр. "+q.pages.join(", ")+". Формулировки и формулы без изменений."}else{$("answerBody").textContent=q.solution;$("source").textContent="Дополнительная задача и решение; в исходном PDF её нет."}}
+}
+function reveal(){if(!state.queue.length||revealed)return;revealed=true;render();save()}
+function grade(ok){if(!revealed||!state.queue.length)return;const id=state.queue.shift();state.attempts++;if(ok){state.done.push(id)}else{state.wrong++;state.queue.push(id)}revealed=false;render();save()}
+$("settingsForm").addEventListener("submit",e=>{e.preventDefault();start()});document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>selectMode(b.dataset.mode)));
+$("reveal").onclick=reveal;$("right").onclick=()=>grade(true);$("wrong").onclick=()=>grade(false);$("repeat").onclick=start;$("nextRange").onclick=()=>{const n=state.to-state.from+1;$("from").value=state.to+1;$("to").value=Math.min(BANK[mode].length,state.to+n);start()};
+$("zoom").onclick=()=>{const q=current();if(!q.images)return;$("zoomContent").replaceChildren(...q.images.map(src=>{let i=document.createElement("img");i.src=src;i.alt=q.title;return i}));$("zoomDialog").showModal()};$("closeZoom").onclick=()=>$("zoomDialog").close();
+document.addEventListener("keydown",e=>{if(["INPUT","TEXTAREA","BUTTON"].includes(document.activeElement.tagName)||$("zoomDialog").open)return;if(e.code==="Space"&&!revealed){e.preventDefault();reveal()}else if(e.key==="1"&&revealed)grade(false);else if(e.key==="2"&&revealed)grade(true)});
+$("theme").onclick=()=>{document.body.classList.toggle("dark");const dark=document.body.classList.contains("dark");$("theme").textContent=dark?"☀":"☾";try{localStorage.setItem("diffury-theme",dark?"dark":"light")}catch{}};
+try{if(localStorage.getItem("diffury-theme")==="dark"){$("theme").click()}const old=JSON.parse(localStorage.getItem(key));if(old&&BANK[old.mode]&&old.state&&Array.isArray(old.state.queue)&&Array.isArray(old.state.done)&&old.state.from>=1&&old.state.to<=BANK[old.mode].length){state=old.state;revealed=!!old.revealed;selectMode(old.mode,true)}else selectMode("definitions")}catch{selectMode("definitions")}
