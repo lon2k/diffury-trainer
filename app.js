@@ -1,7 +1,7 @@
 const $=id=>document.getElementById(id);
 const modes={definitions:"Краткий ответ",proofs:"Вопрос на 2 балла"};
-// Numbered theorems in the official two-point question list: 18.3, 18.4, 21.1, 21.2, 21.4.
-const numberedProofIds=new Set([7,8,9,10,11]);
+// Numbered results in the two-point question list (including the parameter method and two lemmas).
+const numberedProofIds=new Set([1,7,8,9,10,11,13,14]);
 function displayTitle(q,section){return section==="proofs"&&numberedProofIds.has(q.id)?q.title+" (номерная теорема)":q.title}
 let mode="definitions", browseMode="definitions", view="library", state=null, revealed=false, openId=null;
 let sessions={}; const key="diffury-trainer-session-v2";
