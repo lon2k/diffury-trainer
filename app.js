@@ -9,6 +9,31 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()
 function save(){try{if(state)sessions[mode]={state,revealed};localStorage.setItem(key,JSON.stringify({view,mode,browseMode,sessions}))}catch{}}
 function activate(selector,data,value){document.querySelectorAll(selector).forEach(b=>{const active=b.dataset[data]===value;b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active))})}
 function imageList(q){return q.images.map(src=>{let img=document.createElement("img");img.src=src;img.alt=(q.source||"Фрагмент исходного PDF")+" — "+q.title;return img})}
+// Pixel bounds of each statement in its existing answer image: [top, bottom, image height].
+const statementBounds={1:[76,289,780],7:[77,184,720],8:[77,227,888],9:[77,207,447],10:[74,256,768],11:[74,311,723],13:[74,332,1113],14:[74,287,288]};
+function renderProofStatement(q){
+  let pane=$("proofStatement");
+  if(!pane){
+    pane=document.createElement("div");
+    pane.id="proofStatement";
+    pane.className="reading-images";
+    pane.style.marginBottom="12px";
+    $("question").after(pane);
+  }
+  const bounds=mode==="proofs"&&numberedProofIds.has(q.id)&&!revealed&&statementBounds[q.id];
+  pane.hidden=!bounds;
+  pane.replaceChildren();
+  if(!bounds)return;
+  const [top,bottom,imageHeight]=bounds;
+  const height=bottom-top;
+  const img=document.createElement("img");
+  img.src=q.images[0];
+  img.alt="Формулировка из конспекта: "+q.title;
+  img.style.aspectRatio="1530 / "+height;
+  img.style.objectFit="cover";
+  img.style.objectPosition="center "+(100*top/(imageHeight-height))+"%";
+  pane.append(img);
+}
 function zoom(q){$("zoomContent").replaceChildren(...imageList(q));$("zoomDialog").showModal()}
 function searchForms(q,value){const s=value.trim().toLowerCase().replace(/ё/g,"е");if(!s)return true;const n=s.match(/^(?:№\s*|#\s*)?(\d+)$/);if(n)return q.id===Number(n[1]);return displayTitle(q,browseMode).toLowerCase().replace(/ё/g,"е").includes(s)}
 function renderLibrary(){activate("[data-browse]","browse",browseMode);const found=BANK[browseMode].filter(q=>searchForms(q,$("search").value));$("resultsCount").textContent=found.length+" из "+BANK[browseMode].length;$("libraryList").replaceChildren();
@@ -22,7 +47,7 @@ function start(){const a=Number($("from").value),b=Number($("to").value),max=BAN
 function current(){return BANK[mode][state.queue[0]-1]}
 function render(){const total=state.to-state.from+1,done=state.done.length;$("score").textContent=done+" из "+total;$("attempts").textContent="Ответов: "+state.attempts;$("bar").style.width=(done/total*100)+"%";$("progressNote").textContent=state.wrong?"Ошибок: "+state.wrong+". Следующий вопрос выбирается случайно из всех незачтённых.":"Каждый следующий вопрос выбирается случайно из всех незачтённых.";const complete=!state.queue.length;$("study").hidden=complete;$("complete").hidden=!complete;$("catalogue").replaceChildren(...BANK[mode].map(q=>{const li=document.createElement("li");li.textContent=displayTitle(q,mode);li.className=state.done.includes(q.id)?"done":q.id>=state.from&&q.id<=state.to?"selected":"";return li}));$("catCount").textContent="· "+BANK[mode].length;
 if(complete){$("finishText").textContent="Все "+total+" вопросов зачтены. Попыток: "+state.attempts+"; ошибок: "+state.wrong+".";$("nextRange").hidden=state.to===BANK[mode].length;return}
-const q=current();$("qnumber").textContent="Вопрос № "+q.id;$("tag").textContent=modes[mode];$("question").textContent=displayTitle(q,mode);$("answer").hidden=!revealed;$("reveal").hidden=revealed;$("grades").hidden=!revealed;$("zoom").hidden=!revealed;$("answerBody").replaceChildren();if(revealed){$("answerBody").append(...imageList(q));$("source").textContent=q.source?("Источник: "+q.source+". Печатная запись по фотографиям."):("Источник: конспект, стр. "+q.pages.join(", ")+". Формулировки и формулы без изменений.")}
+const q=current();$("qnumber").textContent="Вопрос № "+q.id;$("tag").textContent=modes[mode];$("question").textContent=displayTitle(q,mode);renderProofStatement(q);$("answer").hidden=!revealed;$("reveal").hidden=revealed;$("grades").hidden=!revealed;$("zoom").hidden=!revealed;$("answerBody").replaceChildren();if(revealed){$("answerBody").append(...imageList(q));$("source").textContent=q.source?("Источник: "+q.source+". Печатная запись по фотографиям."):("Источник: конспект, стр. "+q.pages.join(", ")+". Формулировки и формулы без изменений.")}
 }
 function reveal(){if(!state||!state.queue.length||revealed)return;revealed=true;render();save()}
 function grade(ok){if(!state||!revealed||!state.queue.length)return;const id=state.queue.shift();state.attempts++;if(ok){state.done.push(id)}else{state.wrong++;state.queue.push(id)}shuffle(state.queue);revealed=false;render();save()}
